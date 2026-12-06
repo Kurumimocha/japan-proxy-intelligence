@@ -34,6 +34,9 @@ jobs:
       - name: Analyze voting reasons
         run: python rule_engine.py
 
+      - name: Generate analysis report
+        run: python report.py
+
       - name: Save results
         uses: actions/upload-artifact@v5
         with:
