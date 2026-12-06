@@ -1,0 +1,11 @@
+{
+  "demo": true,
+  "company_name": "サンプル株式会社",
+  "security_code": "DEMO",
+  "investor": "サンプル運用会社",
+  "proposal_type": "代表取締役選任",
+  "vote_result": "反対",
+  "roe": 3.8,
+  "cross_shareholding_ratio": 18.2,
+  "female_director_ratio": 20
+}
