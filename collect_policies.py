@@ -5,75 +5,85 @@ from urllib.parse import urljoin, urlparse
 from datetime import datetime, timezone
 from pathlib import Path
 
+BASE = "https://www.smd-am.co.jp"
+
 SOURCES = [
-    {
-        "investor": "三井住友DSアセットマネジメント",
-        "url": "https://www.smd-am.co.jp/"
-    }
+    BASE + "/corporate/responsible_investment/",
+    BASE + "/corporate/responsible_investment/voting/",
+    BASE + "/corporate/responsible_investment/voting/report/"
 ]
 
 KEYWORDS = [
     "議決権",
-    "スチュワードシップ",
-    "責任投資",
-    "行使基準",
+    "判断基準",
     "行使結果",
-    "stewardship",
-    "proxy voting"
+    "改定",
+    "別紙",
+    "Excel",
+    "PDF"
 ]
-
-def collect_links(source):
-    response = requests.get(
-        source["url"],
-        timeout=30,
-        headers={
-            "User-Agent": "JapanProxyIntelligence/0.1"
-        }
-    )
-    response.raise_for_status()
-
-    soup = BeautifulSoup(
-        response.content, "html.parser"
-    )
-
-    results = []
-    seen = set()
-
-    for link in soup.find_all("a", href=True):
-        title = link.get_text(" ", strip=True)
-        url = urljoin(response.url, link["href"])
-
-        if urlparse(url).scheme not in ("http", "https"):
-            continue
-
-        if not any(
-            word.lower() in title.lower()
-            for word in KEYWORDS
-        ):
-            continue
-
-        if url in seen:
-            continue
-
-        seen.add(url)
-
-        results.append({
-            "investor": source["investor"],
-            "title": title,
-            "url": url,
-            "collected_at": datetime.now(
-                timezone.utc
-            ).isoformat()
-        })
-
-    return results
 
 def main():
     results = []
+    seen = set()
 
     for source in SOURCES:
-        print("Collecting:", source["investor"])
-        results.extend(collect_links(source))
+        print("Checking:", source)
+
+        response = requests.get(
+            source,
+            timeout=30,
+            headers={
+                "User-Agent": "JapanProxyIntelligence/0.2"
+            }
+        )
+        response.raise_for_status()
+
+        soup = BeautifulSoup(
+            response.content,
+            "html.parser"
+        )
+
+        for link in soup.find_all("a", href=True):
+            title = link.get_text(" ", strip=True)
+            url = urljoin(response.url, link["href"])
+            parsed = urlparse(url)
+
+            if parsed.scheme != "https":
+                continue
+
+            if parsed.hostname not in (
+                "www.smd-am.co.jp",
+                "ivswww.smd-am.co.jp"
+            ):
+                continue
+
+            is_document = parsed.path.lower().endswith(
+                (".pdf", ".xlsx", ".xls", ".csv")
+            )
+
+            is_relevant = any(
+                word.lower() in title.lower()
+                for word in KEYWORDS
+            )
+
+            if not (is_document or is_relevant):
+                continue
+
+            if url in seen:
+                continue
+
+            seen.add(url)
+
+            results.append({
+                "investor": "三井住友DSアセットマネジメント",
+                "title": title,
+                "url": url,
+                "source_page": source,
+                "collected_at": datetime.now(
+                    timezone.utc
+                ).isoformat()
+            })
 
     Path("data").mkdir(exist_ok=True)
 
@@ -93,6 +103,9 @@ def main():
 
     for item in results:
         print(item["title"], item["url"])
+
+    if not results:
+        raise RuntimeError("No links collected.")
 
 if __name__ == "__main__":
     main()
