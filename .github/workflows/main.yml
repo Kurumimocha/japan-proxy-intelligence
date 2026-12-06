@@ -31,6 +31,9 @@ jobs:
       - name: Identify policy documents
         run: python extract_policies.py
 
+      - name: Analyze voting reasons
+        run: python rule_engine.py
+
       - name: Save results
         uses: actions/upload-artifact@v5
         with:
