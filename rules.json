@@ -1,0 +1,38 @@
+[
+  {
+    "rule_id": "DEMO-001",
+    "category": "資本効率",
+    "condition": "ROEが5%未満",
+    "metric": "roe",
+    "operator": "<",
+    "threshold": 5,
+    "targets": ["代表取締役選任"],
+    "requires_exception_review": true,
+    "source": "動作確認用の架空基準",
+    "page": null
+  },
+  {
+    "rule_id": "DEMO-002",
+    "category": "政策保有株式",
+    "condition": "政策保有株式の純資産比率が15%以上",
+    "metric": "cross_shareholding_ratio",
+    "operator": ">=",
+    "threshold": 15,
+    "targets": ["代表取締役選任"],
+    "requires_exception_review": true,
+    "source": "動作確認用の架空基準",
+    "page": null
+  },
+  {
+    "rule_id": "DEMO-003",
+    "category": "取締役会の多様性",
+    "condition": "女性取締役比率が10%未満",
+    "metric": "female_director_ratio",
+    "operator": "<",
+    "threshold": 10,
+    "targets": ["代表取締役選任"],
+    "requires_exception_review": true,
+    "source": "動作確認用の架空基準",
+    "page": null
+  }
+]
