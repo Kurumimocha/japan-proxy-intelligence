@@ -3,6 +3,9 @@ name: Japan Proxy Intelligence
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -16,5 +19,15 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Initialize database
+        run: python database.py
+
       - name: Run program
         run: python main.py
+
+      - name: Save database
+        uses: actions/upload-artifact@v4
+        with:
+          name: proxy-database
+          path: proxy.db
+          retention-days: 7
